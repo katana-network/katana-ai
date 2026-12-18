@@ -22,11 +22,17 @@ jobs:
   # this repo is public and can't call a reusable workflow from a private repo.
   # Auth: OIDC -> role github-push-katana-mcp (katana-app-infra aws/staging/ecr.tf).
   ecr-push:
-    if: vars.AWS_ECR_ACCOUNT_ID != ''
     runs-on: ubuntu-24.04-arm
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      # Fail loudly rather than skip: without it the release has no image.
+      - name: Check AWS_ECR_ACCOUNT_ID
+        if: vars.AWS_ECR_ACCOUNT_ID == ''
+        run: |
+          echo "::error::Org variable AWS_ECR_ACCOUNT_ID is not set; the image can't be pushed to ECR."
+          exit 1
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TAG }}
