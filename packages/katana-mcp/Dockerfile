@@ -1,4 +1,4 @@
-FROM node:24-bookworm AS builder
+FROM node:26-bookworm AS builder
 
 WORKDIR /app
 
@@ -18,7 +18,7 @@ RUN npm run build -w packages/katana-mcp
 # Remove devDependencies after build
 RUN npm prune --production
 
-FROM node:24-slim
+FROM node:26-slim
 
 WORKDIR /app
 
